@@ -15,19 +15,6 @@ const char* port_WriteLog(); // the log's UTF-8 path, empty if it could not be w
 std::string port_WithLogPath(const char* text); // text and, after it, the written log's path
 void port_LogWrite(const char* text, size_t size); // to the written log, without allocating
 void port_LogExit(int code);
-#if defined(__EMSCRIPTEN__)
-// A wait: the game's loop yields to the browser instead (web/src/web_platform.cpp).
-extern "C" void port_WebMarkIdle();
-extern "C" void port_WebMarkPresented();
-extern "C" unsigned long long port_WebRefreshNs();
-extern "C" void port_WebQuit(int code);
-// True when the page has the file and is reading it in from its storage (a music track kept out of memory).
-extern "C" bool port_WebLoadFile(const char* path);
-void port_WebCanvasResized();
-#endif
-// Windows (crash_win32.cpp): an unhandled exception or abort() reported in the log and a message box.
-void port_InstallCrashHandler();
-
 SDL_Window* port_GetSDLWindow(HWND h);
 // Alt+Enter pressed or repeated: it switches full screen, and is no key press for the game or the menus.
 bool port_IsAltEnter(const SDL_Event& e);

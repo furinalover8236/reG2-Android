@@ -4,6 +4,7 @@
 #include "error.hpp"
 #include "map_0x370.hpp"
 #include "TextTable.hpp"
+#include <stddef.h>
 #include <string.h>
 
 DEFINE_GLOBAL(GangPool*, gGangPool_CA8, 0x67E274);
@@ -233,8 +234,15 @@ void Gang::ChangeRespectAndUpdate(u8 player_idx, char_type respect)
 MATCH_FUNC(0x4BF090);
 void Gang::SetName(const char_type* pName, u8 nameLen)
 {
+#if defined(GTA2_PORT)
+    // Full zone names extend into the following unused bytes; let FORTIFY see the whole Gang, not just mName[4].
+    char_type* name = reinterpret_cast<char_type*>(this) + offsetof(Gang, mName);
+    memcpy(name, pName, nameLen);
+    name[nameLen] = 0;
+#else
     strncpy(mName, pName, nameLen);
     mName[nameLen] = 0; // NULL terminate the string
+#endif
 }
 
 MATCH_FUNC(0x4BF0C0);

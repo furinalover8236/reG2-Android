@@ -197,6 +197,8 @@ const char* Arch()
     return "x86";
 #elif defined(__aarch64__)
     return "arm64";
+#elif defined(__arm__)
+    return "arm";
 #else
     return "?";
 #endif

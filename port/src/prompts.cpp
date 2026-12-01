@@ -19,7 +19,7 @@ namespace
 // shoulders, Back, Start and triggers, the sticks, the d-pad's left, then Enter (two cells), Escape, Delete, Left, Right,
 // Backspace (two cells) and the letters.
 const unsigned char kColourPng[] = {
-#embed "../resources/prompts_colour.png"
+#include "gta2_embed/prompts_colour.png.inc"
 };
 
 enum Cell

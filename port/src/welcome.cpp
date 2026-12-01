@@ -46,13 +46,13 @@ PortSettings::Style sSelected;
 // Screenshots of each style, cropped to what the widest screens show of them and scaled to 540 lines, and the
 // logo.
 const unsigned char kClassicPng[] = {
-#embed "../resources/welcome_classic.png"
+#include "gta2_embed/welcome_classic.png.inc"
 };
 const unsigned char kEnhancedPng[] = {
-#embed "../resources/welcome_enhanced.png"
+#include "gta2_embed/welcome_enhanced.png.inc"
 };
 const unsigned char kLogoPng[] = {
-#embed "../resources/reg2_256.png"
+#include "gta2_embed/reg2_256.png.inc"
 };
 
 struct Picture

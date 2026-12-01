@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+def sdlDir = providers.gradleProperty('GTA2_SDL_DIR')
+        .orElse("${rootDir}/.deps/SDL3-3.4.18")
+        .get()
+
+android {
+    namespace 'io.github.furinalover8236.reg2'
+    compileSdk 35
+    ndkVersion '27.2.12479018'
+
+    defaultConfig {
+        applicationId 'io.github.furinalover8236.reg2'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        externalNativeBuild {
+            cmake {
+                arguments "-DGTA2_SDL_DIR=${sdlDir}",
+                        '-DANDROID_STL=c++_static',
+                        '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
+        }
+    }
+
+    sourceSets.main {
+        java.srcDir "${sdlDir}/android-project/app/src/main/java"
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}

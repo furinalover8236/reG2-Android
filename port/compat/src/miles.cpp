@@ -66,12 +66,6 @@ struct Stream
     S32 mLoopCount = 1;
     U32 mStatus = SMP_DONE;
 
-#if defined(__EMSCRIPTEN__)
-    // A music track the page is still reading from its storage (web/site/app.js): silent until it is there.
-    std::string mPendingPath;
-    double mPendingMs = 0;
-#endif
-
     std::vector<s16> mBuf; // decoded frames, interleaved
     u32 mBufFirst = 0;     // frame index of mBuf[0]
     double mPos = 0;       // frame position
@@ -491,33 +485,10 @@ void MixSample(Sample* s, float* out, int frames)
     mix(s, out, frames, loopStart, loopEnd, left, right);
 }
 
-#if defined(__EMSCRIPTEN__)
-// Whether the stream can play: a pending track opens once the page has loaded it.
-bool StreamReady(Stream* s)
-{
-    if (s->mPendingPath.empty())
-    {
-        return true;
-    }
-    if (OpenWav(s, s->mPendingPath.c_str()))
-    {
-        s->mPendingPath.clear();
-        s->mPos = SDL_min(s->mPendingMs * s->mRate / 1000.0, (double)s->mTotalFrames);
-        return true;
-    }
-    if (s->mFile)
-    {
-        fclose(s->mFile);
-        s->mFile = NULL;
-    }
-    return false;
-}
-#else
 bool StreamReady(Stream*)
 {
     return true;
 }
-#endif
 
 void MixStream(Stream* s, float* out, int frames)
 {
@@ -826,11 +797,7 @@ DXDEC S32 AILCALL AIL_set_preference(U32, S32)
 // Intervals of 1/60 s.
 DXDEC void AILCALL AIL_delay(S32 intervals)
 {
-#if defined(__EMSCRIPTEN__)
-    port_WebMarkIdle();
-#else
     SDL_Delay((Uint32)(intervals * 1000 / 60));
-#endif
 }
 
 // The game closes and reopens the driver to switch 3D sound on or off: the SDL device stays open
@@ -1012,16 +979,6 @@ DXDEC HSTREAM AILCALL AIL_open_stream(HDIGDRIVER, char FAR* filename, S32)
             fclose(s->mFile);
             s->mFile = NULL;
         }
-#if defined(__EMSCRIPTEN__)
-        char real[PATH_MAX];
-        if (sDriver && port_WebLoadFile(port_resolve_path(filename, real)))
-        {
-            s->mPendingPath = filename;
-            LOCK;
-            sDriver->mStreams.push_back(s);
-            return reinterpret_cast<HSTREAM>(s);
-        }
-#endif
         delete s;
         return NULL;
     }
@@ -1099,9 +1056,6 @@ DXDEC void AILCALL AIL_set_stream_ms_position(HSTREAM h, S32 milliseconds)
 {
     LOCK;
     Stream* s = St(h);
-#if defined(__EMSCRIPTEN__)
-    s->mPendingMs = milliseconds;
-#endif
     s->mPos = SDL_min((double)milliseconds * s->mRate / 1000.0, (double)s->mTotalFrames);
     s->mCurFrame = UINT_MAX;
 }

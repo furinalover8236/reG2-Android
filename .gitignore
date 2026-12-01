@@ -46,5 +46,12 @@ Scripts/bin_comp/target_96f.json
 Scripts/bin_comp/dump_96f_addrs.txt
 Source/_tu_harness_tmp*.cpp
 build.log
-/build_port
-/build_linux
+/android/.gradle
+/android/.cxx
+/android/app/.cxx
+/android/local.properties
+/android/app/build
+/android/.deps
+/.tools
+/GTA2_GameFiles
+/handoff.md

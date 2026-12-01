@@ -3,6 +3,7 @@
 #include "port_platform.hpp"
 #include "../../setup/setup.hpp"
 #include "reg2_version.h"
+#include <SDL3/SDL_main.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,9 +24,6 @@ static void EnterGameFolder(int argc, char** argv)
     // Before the setup's windows and the game's: on Linux the id matches the packages' desktop file.
     SDL_SetAppMetadata("reG2", GTA2_VERSION, GTA2_APP_ID);
     port_StartLog(argc, argv);
-#if defined(_WIN32)
-    port_InstallCrashHandler();
-#endif
     bool forceSetup = false;
     for (int i = 1; i < argc; i++)
     {
@@ -38,27 +36,16 @@ static void EnterGameFolder(int argc, char** argv)
     }
 }
 
-#if defined(_WIN32)
-__attribute__((constructor(101))) static void EnterGameFolderAtStart()
-{
-    EnterGameFolder(__argc, __argv);
-}
-#elif defined(__EMSCRIPTEN__)
-// Constructors take no arguments in WebAssembly; the page gives the game none.
+// Android shared-library constructors take no arguments.
 __attribute__((constructor(101))) static void EnterGameFolderAtStart()
 {
     EnterGameFolder(0, NULL);
 }
-#else
-// glibc and macOS pass the program's arguments to constructors.
-__attribute__((constructor(101))) static void EnterGameFolderAtStart(int argc, char** argv, char**)
-{
-    EnterGameFolder(argc, argv);
-}
-#endif
 
 int main(int argc, char** argv)
 {
+    // SDL's resizable window otherwise re-enables portrait after the activity has requested landscape.
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
     // Wine drops SDL_* variables before a Windows program sees them.
     if (const char* driver = getenv("GTA2_AUDIO_DRIVER"))
     {
@@ -91,10 +78,6 @@ int main(int argc, char** argv)
     port_InitTestInput();
 
     const int result = WinMain(reinterpret_cast<HINSTANCE>(1), NULL, &cmdLine[0], SW_SHOWNORMAL);
-#if defined(__EMSCRIPTEN__)
-    // The page takes over (stores the files, shows itself); the runtime stays, as exit() from a resumed stack traps.
-    port_WebQuit(result);
-#endif
     port_LogExit(result);
     SDL_Quit();
     return result;
