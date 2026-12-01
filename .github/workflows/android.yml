@@ -21,7 +21,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Android SDK
         run: sdkmanager 'platforms;android-35' 'ndk;27.2.12479018'
       - uses: actions/cache@v4
